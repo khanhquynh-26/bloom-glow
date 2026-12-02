@@ -1,0 +1,416 @@
+
+.gift-finder-page {
+  background: #faf7f2;
+  color: #493e39;
+  min-height: 100vh;
+}
+
+.gift-finder-hero {
+  min-height: 440px;
+  padding: 85px 24px;
+  background: #eee5df;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.gift-finder-hero-content {
+  max-width: 760px;
+  position: relative;
+  z-index: 1;
+}
+
+.gift-finder-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #a36f60;
+  letter-spacing: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gift-finder-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(42px, 6vw, 68px);
+  line-height: 1.15;
+  font-weight: 400;
+  margin: 25px 0 18px;
+}
+
+.gift-finder-hero h1 span {
+  color: #a46d5e;
+  font-style: italic;
+}
+
+.gift-finder-hero p {
+  color: #776861;
+  font-size: 16px;
+  line-height: 1.9;
+  max-width: 600px;
+  margin: 0 auto 28px;
+}
+
+.gift-finder-hero-btn,
+.gift-finder-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  background: #a46d5e;
+  color: white;
+  padding: 15px 27px;
+  border-radius: 5px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.gift-finder-hero-btn:hover,
+.gift-finder-submit:hover {
+  background: #805548;
+  transform: translateY(-2px);
+}
+
+.gift-finder-hero-decoration {
+  position: absolute;
+  color: #b78b7d;
+  opacity: 0.2;
+}
+
+.decoration-one {
+  left: 9%;
+  top: 18%;
+  transform: rotate(-20deg);
+}
+
+.decoration-two {
+  right: 10%;
+  bottom: 15%;
+  transform: rotate(15deg);
+}
+
+.gift-finder-main {
+  max-width: 1150px;
+  padding: 85px 24px;
+  margin: auto;
+}
+
+.gift-finder-heading {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.gift-finder-heading > span {
+  color: #a46d5e;
+  letter-spacing: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gift-finder-heading h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 400;
+  margin: 14px 0;
+}
+
+.gift-finder-heading p {
+  color: #81746d;
+  line-height: 1.8;
+  max-width: 650px;
+  margin: auto;
+}
+
+.gift-finder-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 0.8fr;
+  gap: 35px;
+  align-items: start;
+}
+
+.gift-finder-form {
+  background: white;
+  border: 1px solid #eee5df;
+  border-radius: 12px;
+  padding: 35px;
+  box-shadow: 0 10px 35px rgba(74, 55, 45, 0.04);
+}
+
+.gift-form-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #eee8e3;
+  margin-bottom: 27px;
+}
+
+.gift-form-icon,
+.gift-result-icon {
+  width: 48px;
+  height: 48px;
+  background: #f4e9e3;
+  color: #a46d5e;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.gift-form-title h3 {
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+  margin: 0 0 5px;
+}
+
+.gift-form-title p {
+  font-size: 13px;
+  color: #93847c;
+  margin: 0;
+}
+
+.gift-form-group {
+  margin-bottom: 25px;
+}
+
+.gift-form-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.gift-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.gift-option {
+  background: #faf7f4;
+  border: 1px solid #e9ded7;
+  border-radius: 6px;
+  padding: 12px 8px;
+  color: #65544c;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.gift-option:hover,
+.gift-option.selected {
+  border-color: #a46d5e;
+  background: #f5e9e3;
+  color: #8e5c4e;
+}
+
+.gift-form-group input,
+.gift-form-group select,
+.gift-form-group textarea {
+  width: 100%;
+  border: 1px solid #e5dbd4;
+  border-radius: 6px;
+  padding: 13px 15px;
+  color: #51443d;
+  background: #fff;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+}
+
+.gift-form-group input:focus,
+.gift-form-group select:focus,
+.gift-form-group textarea:focus {
+  border-color: #a46d5e;
+  box-shadow: 0 0 0 3px rgba(164, 109, 94, 0.1);
+}
+
+.gift-form-group textarea {
+  resize: vertical;
+}
+
+.gift-finder-submit {
+  width: 100%;
+  margin-top: 5px;
+  min-height: 52px;
+}
+
+.gift-finder-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gift-loading-icon {
+  animation: gift-spin 1s linear infinite;
+}
+
+@keyframes gift-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gift-finder-aside {
+  position: sticky;
+  top: 25px;
+}
+
+.gift-aside-image {
+  min-height: 370px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  padding: 30px;
+  background:
+    linear-gradient(0deg, rgba(49, 35, 29, 0.75), rgba(49, 35, 29, 0.05)),
+    url('https://i.pinimg.com/736x/28/4d/d7/284dd701e916ba96cc82b926d206e357.jpg')
+    center/cover;
+}
+
+.gift-aside-image-content {
+  color: white;
+}
+
+.gift-aside-image-content span {
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.gift-aside-image-content h3 {
+  font-family: Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 13px 0;
+}
+
+.gift-aside-image-content p {
+  font-size: 13px;
+}
+
+.gift-aside-note {
+  display: flex;
+  gap: 14px;
+  padding: 22px 5px;
+  color: #a46d5e;
+}
+
+.gift-aside-note strong {
+  color: #51443d;
+  font-size: 14px;
+}
+
+.gift-aside-note p {
+  color: #82756e;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 7px 0 0;
+}
+
+.gift-finder-error {
+  margin-top: 30px;
+  padding: 18px;
+  background: #fff0ed;
+  border: 1px solid #e9c7bd;
+  border-radius: 8px;
+  color: #a34435;
+}
+
+.gift-finder-result {
+  margin-top: 45px;
+  padding: 35px;
+  background: white;
+  border: 1px solid #eee5df;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(74, 55, 45, 0.04);
+}
+
+.gift-result-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eee8e3;
+}
+
+.gift-result-heading span {
+  font-size: 10px;
+  color: #a46d5e;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.gift-result-heading h2 {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: 400;
+  margin: 6px 0 0;
+}
+
+.gift-result-content {
+  white-space: pre-wrap;
+  line-height: 1.9;
+  color: #62554e;
+  padding: 25px 0;
+  overflow-wrap: anywhere;
+}
+
+.gift-finder-again {
+  border: 1px solid #a46d5e;
+  background: transparent;
+  color: #a46d5e;
+  padding: 12px 22px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.gift-finder-again:hover {
+  background: #a46d5e;
+  color: white;
+}
+
+@media (max-width: 800px) {
+  .gift-finder-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .gift-finder-aside {
+    position: static;
+  }
+
+  .gift-aside-image {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 500px) {
+  .gift-finder-hero {
+    min-height: 390px;
+    padding: 65px 20px;
+  }
+
+  .gift-finder-main {
+    padding: 55px 15px;
+  }
+
+  .gift-finder-form,
+  .gift-finder-result {
+    padding: 22px 17px;
+  }
+
+  .gift-option-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gift-finder-hero-decoration {
+    display: none;
+  }
+}

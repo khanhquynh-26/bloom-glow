@@ -1,10 +1,11 @@
-import { Heart, Search, ShoppingBag } from 'lucide-react';
+
+import { Heart, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../../hooks/useCart';
 import CollectionsDropdown from './CollectionsDropdown';
 import ProductsDropdown from './ProductsDropdown';
 import UserMenu from './UserMenu';
-import SearchDropdown from './SearchDropdown';
+
 function Header() {
   const { totalItems } = useCart();
 
@@ -24,10 +25,6 @@ function Header() {
         </Link>
 
         <div className="bg-header-actions">
-          <Link to="/search" aria-label="Tìm kiếm">
-            <Search size={20} />
-          </Link>
-
           <UserMenu />
 
           <Link to="/wishlist" aria-label="Yêu thích">

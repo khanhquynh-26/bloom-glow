@@ -269,14 +269,7 @@ function ProductsPage() {
 
   return (
     <main className="products-page">
-      <section className="products-page-banner">
-        <span>THE BLOOM & GLOW COLLECTION</span>
-        <h1>Our Products</h1>
-        <p>
-          Khám phá những món quà nhỏ xinh được tạo nên từ hoa,
-          hương thơm và sự tinh tế.
-        </p>
-      </section>
+   
 
       <div className="container products-page-container">
         <div className="products-page-heading">

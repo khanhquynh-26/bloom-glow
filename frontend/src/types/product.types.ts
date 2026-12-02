@@ -1,4 +1,12 @@
+
 export type ProductStatus = 'active' | 'inactive';
+
+export type ProductOccasion =
+  | 'birthday'
+  | 'anniversary'
+  | 'christmas'
+  | 'confession'
+  | 'special';
 
 export interface Product {
   id: number;
@@ -9,6 +17,7 @@ export interface Product {
   stock: number;
   categoryId: number;
   imageUrl: string;
+  occasion: ProductOccasion | null;
   status: ProductStatus;
   createdAt: string;
   updatedAt: string;
@@ -20,6 +29,7 @@ export interface ProductQuery {
   minPrice?: string;
   maxPrice?: string;
   status?: ProductStatus;
+  occasion?: ProductOccasion;
   page?: number;
   limit?: number;
   sortBy?: string;

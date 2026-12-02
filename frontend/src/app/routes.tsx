@@ -16,6 +16,7 @@ import SearchPage from '../pages/SearchPage';
 import AboutPage from '../pages/AboutPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ContactPage from '../pages/ContactPage';
+import AccountPage from '../pages/AccountPage';
 // Auth pages
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
@@ -28,7 +29,7 @@ import CategoriesAdminPage from '../pages/admin/CategoriesAdminPage';
 import OrdersAdminPage from '../pages/admin/OrdersAdminPage';
 import UsersAdminPage from '../pages/admin/UsersAdminPage';
 import AnalyticsPage from '../pages/admin/AnalyticsPage';
-
+import GiftFinderPage from '../pages/GiftFinderPage';
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -112,7 +113,14 @@ function AppRoutes() {
             </MainLayout>
           }
         />
-
+    <Route
+  path="/gift-finder"
+  element={
+    <MainLayout>
+      <GiftFinderPage />
+    </MainLayout>
+  }
+/>
         {/* Wishlist */}
         <Route
           path="/wishlist"
@@ -137,6 +145,14 @@ function AppRoutes() {
   element={
     <MainLayout>
       <ContactPage />
+    </MainLayout>
+  }
+/>
+<Route
+  path="/account"
+  element={
+    <MainLayout>
+      <AccountPage />
     </MainLayout>
   }
 />
