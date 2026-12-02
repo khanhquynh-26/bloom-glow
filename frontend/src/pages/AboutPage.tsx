@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import './AboutPage.css';
 
 export default function AboutPage() {
@@ -101,32 +102,32 @@ export default function AboutPage() {
         </div>
 
         <div className="about-products-grid">
-          <div className="about-product">
+          <Link to="/products?category=hoa-tuoi" className="about-product">
             <img
               src="https://i.pinimg.com/736x/1f/e7/7b/1fe77bc6ea0f74d6783dca6af14cf767.jpg"
               alt="Hoa tươi"
             />
             <h3>Flowers</h3>
             <p>Vẻ đẹp dịu dàng từ những đóa hoa.</p>
-          </div>
+          </Link>
 
-          <div className="about-product">
+          <Link to="/products?category=nen-thom" className="about-product">
             <img
               src="https://i.pinimg.com/1200x/8c/99/4c/8c994cf0251963952b4e08929a584c0b.jpg"
               alt="Nến thơm"
             />
             <h3>Candles</h3>
             <p>Hương thơm cho những phút giây thư giãn.</p>
-          </div>
+          </Link>
 
-          <div className="about-product">
+          <Link to="/products?category=set-nen-hoa" className="about-product">
             <img
               src="https://i.pinimg.com/1200x/01/b1/b3/01b1b36f4c7f7672640e4dbf132c21c9.jpg"
               alt="Hộp quà"
             />
             <h3>Gift Sets</h3>
             <p>Món quà nhỏ gửi trao yêu thương.</p>
-          </div>
+          </Link>
         </div>
       </section>
 

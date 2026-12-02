@@ -15,6 +15,7 @@ import type {
 
 import { useAuth } from './AuthContext';
 import cartService from '../services/cart.service';
+import Toast from '../components/common/Toast';
 
 interface CartContextType {
   items: CartItemWithProduct[];
@@ -39,6 +40,21 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const [items, setItems] = useState<CartItemWithProduct[]>([]);
 
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastType, setToastType] = useState<'success' | 'error' | 'warning'>('success');
+
+  const showToast = useCallback((
+    message: string,
+    type: 'success' | 'error' | 'warning' = 'success'
+  ) => {
+    setToastMessage(message);
+    setToastType(type);
+  }, []);
+
+  const closeToast = useCallback(() => {
+    setToastMessage(null);
+  }, []);
+
   const loadCart = useCallback(async () => {
     if (!user) {
       setItems([]);
@@ -60,12 +76,12 @@ export function CartProvider({ children }: CartProviderProps) {
   const addToCart = useCallback(
     async (product: Product, quantity = 1) => {
       if (!user) {
-        alert('Bạn cần đăng nhập để thêm sản phẩm vào giỏ hàng.');
+        showToast('Sản phẩm hiện đã hết hàng.', 'warning');
         return;
       }
 
       if (quantity <= 0 || product.stock <= 0) {
-        alert('Sản phẩm hiện đã hết hàng.');
+        showToast('Sản phẩm hiện đã hết hàng.', 'warning');
         return;
       }
 
@@ -77,7 +93,7 @@ export function CartProvider({ children }: CartProviderProps) {
         );
 
         if (!variant) {
-          alert('Không tìm thấy biến thể của sản phẩm này.');
+          showToast('Không tìm thấy biến thể của sản phẩm này.', 'error');
           return;
         }
 
@@ -92,7 +108,9 @@ export function CartProvider({ children }: CartProviderProps) {
           : 0;
 
         if (currentQuantity + quantity > variant.stock) {
-          alert(`Sản phẩm chỉ còn ${variant.stock} sản phẩm trong kho.`);
+          showToast
+(
+    `Sản phẩm chỉ còn ${variant.stock} sản phẩm trong kho.`,'warning');
           return;
         }
 
@@ -103,10 +121,10 @@ export function CartProvider({ children }: CartProviderProps) {
         );
 
         setItems(updatedCart.items as CartItemWithProduct[]);
-        alert('Đã thêm sản phẩm vào giỏ hàng!');
+        showToast('Sản phẩm đã được thêm vào giỏ hàng của bạn.', 'success');
       } catch (error) {
         console.error('Lỗi thêm vào giỏ hàng:', error);
-        alert('Không thể thêm sản phẩm. Vui lòng thử lại.');
+        showToast('Không thể thêm sản phẩm. Vui lòng thử lại.', 'error');
       }
     },
     [user]
@@ -125,7 +143,7 @@ export function CartProvider({ children }: CartProviderProps) {
         await loadCart();
       } catch (error) {
         console.error('Lỗi cập nhật số lượng:', error);
-        alert('Không thể cập nhật số lượng. Vui lòng kiểm tra tồn kho.');
+        showToast('Không thể cập nhật số lượng. Vui lòng kiểm tra tồn kho.', 'error');
       }
     },
     [loadCart]
@@ -138,7 +156,7 @@ export function CartProvider({ children }: CartProviderProps) {
         await loadCart();
       } catch (error) {
         console.error('Lỗi xóa sản phẩm:', error);
-        alert('Không thể xóa sản phẩm khỏi giỏ hàng.');
+        showToast('Không thể xóa sản phẩm khỏi giỏ hàng.', 'error');
       }
     },
     [loadCart]
@@ -152,7 +170,7 @@ export function CartProvider({ children }: CartProviderProps) {
       setItems([]);
     } catch (error) {
       console.error('Lỗi xóa giỏ hàng:', error);
-      alert('Không thể xóa giỏ hàng.');
+      showToast('Không thể xóa giỏ hàng.', 'error');
     }
   }, [user]);
 
@@ -188,6 +206,14 @@ export function CartProvider({ children }: CartProviderProps) {
       }}
     >
       {children}
+
+      {toastMessage && (
+        <Toast
+          message={toastMessage}
+          type={toastType}
+          onClose={closeToast}
+        />
+      )}
     </CartContext.Provider>
   );
 }

@@ -1,8 +1,7 @@
-
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap");
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   color: #453c37;
   background: #f8f5f0;
 
@@ -17,7 +16,7 @@
   --color-text: #453c37;
   --color-muted: #897d73;
   --color-border: #e8dfd5;
-  --font-heading: 'Playfair Display', Georgia, serif;
+  --font-heading: "Playfair Display", Georgia, serif;
 
   --container-width: 1500px;
   --header-height: 86px;
@@ -42,7 +41,7 @@ button,
 input,
 textarea,
 select {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
 }
 
 button,
@@ -184,6 +183,140 @@ h4 {
 .page-title {
   margin-bottom: 12px;
   font-size: clamp(32px, 5vw, 52px);
+}
+
+.product-filter-apply {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.product-filter-apply:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+.product-filter-error {
+  margin-top: 8px;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+/* BLOOM TOAST NOTIFICATION */
+.bloom-toast {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  width: min(390px, calc(100vw - 32px));
+  padding: 18px;
+
+  background: #fffaf6;
+  border: 1px solid #ead8d0;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 35px rgba(69, 60, 55, 0.14);
+
+  animation: bloom-toast-in 0.35s ease;
+}
+
+.bloom-toast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  color: white;
+  background: #c48785;
+  border-radius: 50%;
+}
+
+.bloom-toast-content {
+  flex: 1;
+}
+
+.bloom-toast-content strong {
+  display: block;
+  margin-bottom: 4px;
+
+  color: #a96f6e;
+  font-size: 15px;
+}
+
+.bloom-toast-content p {
+  margin: 0;
+  color: #897d73;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bloom-toast-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px;
+  border: none;
+  background: transparent;
+  color: #897d73;
+  border-radius: 6px;
+}
+
+.bloom-toast-close:hover {
+  background: #f1e7df;
+}
+
+
+/* BLOOM TOAST - ERROR */
+.bloom-toast-error .bloom-toast-icon {
+  background: #bd7775;
+}
+
+.bloom-toast-error .bloom-toast-content strong {
+  color: #a65e5c;
+}
+
+/* BLOOM TOAST - WARNING */
+.bloom-toast-warning .bloom-toast-icon {
+  background: #d5ad75;
+}
+
+.bloom-toast-warning .bloom-toast-content strong {
+  color: #a7834f;
+}
+
+
+@keyframes bloom-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .bloom-toast {
+    top: 12px;
+    right: 16px;
+  }
 }
 
 @media (max-width: 768px) {

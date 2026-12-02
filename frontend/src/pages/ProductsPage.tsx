@@ -34,6 +34,11 @@ function ProductsPage() {
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
+  const [appliedMinPrice, setAppliedMinPrice] = useState('');
+  const [appliedMaxPrice, setAppliedMaxPrice] = useState('');
+
+  const [priceError, setPriceError] = useState('');
+
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
 
@@ -89,8 +94,8 @@ function ProductsPage() {
       const query: ProductQuery = {
         keyword: keyword.trim() || undefined,
         categoryId,
-        minPrice: minPrice || undefined,
-        maxPrice: maxPrice || undefined,
+        minPrice: appliedMinPrice || undefined,
+        maxPrice: appliedMaxPrice || undefined,
         status: 'active',
         page,
         limit: PAGE_SIZE,
@@ -110,11 +115,41 @@ function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [keyword, categoryId, minPrice, maxPrice, sort, page]);
+  }, [
+    keyword,
+    categoryId,
+    appliedMinPrice,
+    appliedMaxPrice,
+    sort,
+    page,
+  ]);
 
   useEffect(() => {
     loadCategories();
   }, [loadCategories]);
+
+  useEffect(() => {
+    if (categories.length === 0) return;
+
+    const categorySlug = searchParams.get('category');
+
+    if (categorySlug) {
+      const selectedCategory = categories.find(
+        (category) => category.slug === categorySlug,
+      );
+
+      setCategoryId(selectedCategory?.id);
+      setPage(1);
+      return;
+    }
+
+    const categoryIdParam = searchParams.get('categoryId');
+    const nextCategoryId = categoryIdParam
+      ? Number(categoryIdParam)
+      : undefined;
+
+    setCategoryId(nextCategoryId);
+  }, [searchParams, categories]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -125,24 +160,84 @@ function ProductsPage() {
   }, [loadProducts]);
 
   useEffect(() => {
+    if (categories.length === 0) return;
+
+    // Chờ chuyển slug thành categoryId trước khi đồng bộ URL
+    const currentSlug = searchParams.get('category');
+
+    if (
+      currentSlug &&
+      categoryId === undefined &&
+      categories.some((category) => category.slug === currentSlug)
+    ) {
+      return;
+    }
+
+    const selectedCategory = categories.find(
+      (category) => category.id === categoryId,
+    );
+
     const nextParams = new URLSearchParams();
 
     if (keyword.trim()) {
       nextParams.set('keyword', keyword.trim());
     }
 
-    if (categoryId !== undefined) {
-      nextParams.set('categoryId', String(categoryId));
+    if (selectedCategory) {
+      nextParams.set('category', selectedCategory.slug);
     }
 
-    setSearchParams(nextParams, { replace: true });
-  }, [keyword, categoryId, setSearchParams]);
+    if (nextParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [
+    keyword,
+    categoryId,
+    categories,
+    searchParams,
+    setSearchParams,
+  ]);
+
+  const handleApplyPrice = () => {
+    const min = minPrice === '' ? undefined : Number(minPrice);
+    const max = maxPrice === '' ? undefined : Number(maxPrice);
+
+    if (
+      (min !== undefined && (!Number.isFinite(min) || min < 0)) ||
+      (max !== undefined && (!Number.isFinite(max) || max < 0))
+    ) {
+      setPriceError('Giá sản phẩm phải là số hợp lệ và không được âm.');
+      return;
+    }
+
+    if (
+      (min !== undefined && !Number.isInteger(min)) ||
+      (max !== undefined && !Number.isInteger(max))
+    ) {
+      setPriceError('Giá sản phẩm phải là số nguyên.');
+      return;
+    }
+
+    if (min !== undefined && max !== undefined && min > max) {
+      setPriceError('Giá thấp nhất không được lớn hơn giá cao nhất.');
+      return;
+    }
+
+    setPriceError('');
+    setAppliedMinPrice(minPrice);
+    setAppliedMaxPrice(maxPrice);
+    setPage(1);
+  };
+
 
   const handleResetFilters = () => {
     setKeyword('');
     setCategoryId(undefined);
     setMinPrice('');
     setMaxPrice('');
+    setAppliedMinPrice('');
+    setAppliedMaxPrice('');
+    setPriceError('');
     setSort('newest');
     setPage(1);
   };
@@ -187,7 +282,10 @@ function ProductsPage() {
         <div className="products-page-heading">
           <div>
             <span className="home-eyebrow">DISCOVER SOMETHING BEAUTIFUL</span>
-            <h2>Tất cả sản phẩm</h2>
+            <h2>
+              {categories.find((category) => category.id === categoryId)?.name
+                || 'Tất cả sản phẩm'}
+            </h2>
             <p>{totalProducts} sản phẩm</p>
           </div>
 
@@ -211,10 +309,23 @@ function ProductsPage() {
             minPrice={minPrice}
             maxPrice={maxPrice}
             onCategoryChange={handleCategoryChange}
-            onMinPriceChange={handleMinPriceChange}
-            onMaxPriceChange={handleMaxPriceChange}
+            onMinPriceChange={(value) => {
+              setMinPrice(value);
+              setPriceError('');
+            }}
+            onMaxPriceChange={(value) => {
+              setMaxPrice(value);
+              setPriceError('');
+            }}
+            onApplyPrice={handleApplyPrice}
             onReset={handleResetFilters}
           />
+
+          {priceError && (
+            <p className="product-filter-error">
+              {priceError}
+            </p>
+          )}
 
           <section className="products-page-results">
             {loading ? (

@@ -36,7 +36,7 @@
   background:
     linear-gradient(rgba(55, 42, 38, 0.35), rgba(55, 42, 38, 0.35)),
     url("https://i.pinimg.com/736x/de/43/ca/de43ca30cfcf9dba44b8425a7c90d75e.jpg")
-    center center / cover no-repeat;
+      center center / cover no-repeat;
 }
 
 .about-hero-content {
@@ -173,6 +173,10 @@
 }
 
 .about-product {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
   text-align: center;
 }
 

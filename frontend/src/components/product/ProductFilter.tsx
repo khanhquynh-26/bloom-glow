@@ -1,3 +1,4 @@
+
 import type { Category } from '../../types';
 
 interface ProductFilterProps {
@@ -8,6 +9,7 @@ interface ProductFilterProps {
   onCategoryChange: (value: number | undefined) => void;
   onMinPriceChange: (value: string) => void;
   onMaxPriceChange: (value: string) => void;
+  onApplyPrice: () => void;
   onReset: () => void;
 }
 
@@ -19,6 +21,7 @@ function ProductFilter({
   onCategoryChange,
   onMinPriceChange,
   onMaxPriceChange,
+  onApplyPrice,
   onReset,
 }: ProductFilterProps) {
   return (
@@ -68,6 +71,7 @@ function ProductFilter({
           <input
             type="number"
             min="0"
+            step="1"
             value={minPrice}
             onChange={(event) => onMinPriceChange(event.target.value)}
             placeholder="Ví dụ: 100000"
@@ -79,11 +83,20 @@ function ProductFilter({
           <input
             type="number"
             min="0"
+            step="1"
             value={maxPrice}
             onChange={(event) => onMaxPriceChange(event.target.value)}
             placeholder="Ví dụ: 1000000"
           />
         </label>
+
+        <button
+          type="button"
+          className="product-filter-apply"
+          onClick={onApplyPrice}
+        >
+          Áp dụng
+        </button>
       </div>
     </aside>
   );

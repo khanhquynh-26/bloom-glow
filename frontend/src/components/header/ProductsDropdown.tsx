@@ -6,8 +6,8 @@ const productCategories = [
     path: '/products',
   },
   {
-    label: 'Hoa',
-    path: '/products?category=hoa',
+    label: 'Hoa tươi',
+    path: '/products?category=hoa-tuoi',
   },
   {
     label: 'Nến thơm',

@@ -1,46 +1,58 @@
-
 import {
-    IsOptional,
-    IsString,
-    IsInt,
-    IsIn,
-    Min,
+  IsOptional,
+  IsString,
+  IsInt,
+  IsIn,
+  IsNumber,
+  Min,
 } from 'class-validator';
 
 import { Type } from 'class-transformer';
 
 export class QueryProductDto {
-    @IsOptional()
-    @IsString()
-    keyword?: string;
+  @IsOptional()
+  @IsString()
+  keyword?: string;
 
-    @IsOptional()
-    @Type(() => Number)
-    @IsInt()
-    @Min(1)
-    categoryId?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  categoryId?: number;
 
-    @IsOptional()
-    @IsIn(['active', 'inactive'])
-    status?: 'active' | 'inactive';
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  minPrice?: number;
 
-    @IsOptional()
-    @Type(() => Number)
-    @IsInt()
-    @Min(1)
-    page?: number = 1;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  maxPrice?: number;
 
-    @IsOptional()
-    @Type(() => Number)
-    @IsInt()
-    @Min(1)
-    limit?: number = 10;
+  @IsOptional()
+  @IsIn(['active', 'inactive'])
+  status?: 'active' | 'inactive';
 
-    @IsOptional()
-    @IsIn(['createdAt', 'updatedAt', 'name', 'price'])
-    sortBy?: 'createdAt' | 'updatedAt' | 'name' | 'price';
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number = 1;
 
-    @IsOptional()
-    @IsIn(['ASC', 'DESC'])
-    sortOrder?: 'ASC' | 'DESC';
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  limit?: number = 10;
+
+  @IsOptional()
+  @IsIn(['createdAt', 'updatedAt', 'name', 'price'])
+  sortBy?: 'createdAt' | 'updatedAt' | 'name' | 'price';
+
+  @IsOptional()
+  @IsIn(['ASC', 'DESC'])
+  sortOrder?: 'ASC' | 'DESC';
 }

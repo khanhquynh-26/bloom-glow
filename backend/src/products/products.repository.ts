@@ -1,6 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like, FindOptionsWhere } from 'typeorm';
+import {
+  Repository,
+  Like,
+  FindOptionsWhere,
+  Between,
+  MoreThanOrEqual,
+  LessThanOrEqual,
+} from 'typeorm';
 
 import { ProductEntity } from './entities/product.entity';
 import { QueryProductDto } from './dto/query-product.dto';
@@ -65,11 +72,22 @@ export class ProductsRepository {
       where.status = query.status;
     }
 
+    if (query.minPrice !== undefined && query.maxPrice !== undefined) {
+      where.price = Between(String(query.minPrice), String(query.maxPrice));
+    } else if (query.minPrice !== undefined) {
+      where.price = MoreThanOrEqual(String(query.minPrice));
+    } else if (query.maxPrice !== undefined) {
+      where.price = LessThanOrEqual(String(query.maxPrice));
+    }
+
+    const sortBy = query.sortBy || 'createdAt';
+    const sortOrder = query.sortOrder || 'DESC';
+
     const [items, total] = await this.repository.findAndCount({
       where,
       relations: ['category', 'images'],
       order: {
-        id: 'DESC',
+        [sortBy]: sortOrder,
       },
       skip: (page - 1) * limit,
       take: limit,
