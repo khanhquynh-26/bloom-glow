@@ -1,7 +1,7 @@
-
 import {
   createContext,
   useCallback,
+  useContext,
   useEffect,
   useState,
   type ReactNode
@@ -69,4 +69,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
       {children}
     </AuthContext.Provider>
   );
+}
+// Custom hook để sử dụng AuthContext
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error('useAuth phải được sử dụng bên trong AuthProvider');
+  }
+
+  return context;
 }

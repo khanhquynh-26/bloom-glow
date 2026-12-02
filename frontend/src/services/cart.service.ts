@@ -1,49 +1,57 @@
 
 import api from './api';
-import type { Cart, CartItem } from '../types';
+import type { Cart, CartItem, ProductVariant } from '../types';
 
-export interface CartResponse {
-  cart: Cart;
+export interface CartResponse extends Cart {
   items: CartItem[];
 }
 
 const cartService = {
-  async getMyCart(): Promise<CartResponse> {
-    const response = await api.get<CartResponse>('/carts/me');
+  async getMyCart(userId: number): Promise<CartResponse> {
+    const response = await api.get<CartResponse>(
+      `/carts/user/${userId}`
+    );
+    return response.data;
+  },
+
+  async getProductVariants(): Promise<ProductVariant[]> {
+    const response = await api.get<ProductVariant[]>(
+      '/product-variants'
+    );
     return response.data;
   },
 
   async addItem(
-    productId: number,
-    quantity: number,
-  ): Promise<CartItem> {
-    const response = await api.post<CartItem>('/carts/items', {
-      productId,
-      quantity,
+    userId: number,
+    productVariantId: number,
+    quantity: number
+  ): Promise<CartResponse> {
+    const response = await api.post<CartResponse>('/carts/items', {
+      userId,
+      productVariantId,
+      quantity
     });
-
     return response.data;
   },
 
   async updateItem(
-    productId: number,
-    quantity: number,
+    itemId: number,
+    quantity: number
   ): Promise<CartItem> {
     const response = await api.patch<CartItem>(
-      `/carts/items/${productId}`,
-      { quantity },
+      `/carts/items/${itemId}`,
+      { quantity }
     );
-
     return response.data;
   },
 
-  async removeItem(productId: number): Promise<void> {
-    await api.delete(`/carts/items/${productId}`);
+  async removeItem(itemId: number): Promise<void> {
+    await api.delete(`/carts/items/${itemId}`);
   },
 
-  async clearCart(): Promise<void> {
-    await api.delete('/carts/items');
-  },
+  async clearCart(userId: number): Promise<void> {
+    await api.delete(`/carts/user/${userId}`);
+  }
 };
 
 export default cartService;

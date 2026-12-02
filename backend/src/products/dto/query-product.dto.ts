@@ -1,3 +1,4 @@
+
 import {
     IsOptional,
     IsString,
@@ -34,4 +35,12 @@ export class QueryProductDto {
     @IsInt()
     @Min(1)
     limit?: number = 10;
+
+    @IsOptional()
+    @IsIn(['createdAt', 'updatedAt', 'name', 'price'])
+    sortBy?: 'createdAt' | 'updatedAt' | 'name' | 'price';
+
+    @IsOptional()
+    @IsIn(['ASC', 'DESC'])
+    sortOrder?: 'ASC' | 'DESC';
 }

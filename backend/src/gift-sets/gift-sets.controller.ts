@@ -1,4 +1,3 @@
-
 import {
     Controller,
     Get,
@@ -11,9 +10,11 @@ import {
 } from '@nestjs/common';
 
 import { GiftSetsService } from './gift-sets.service';
-
+import { CreateGiftSetItemDto } from './dto/create-gift-set-item.dto';
 import { CreateGiftSetDto } from './dto/create-gift-sets.dto';
 import { UpdateGiftSetDto } from './dto/update-gift-sets.dto';
+import { UpdateGiftSetItemDto } from './dto/update-gift-set-item.dto';
+
 
 @Controller('gift-sets')
 export class GiftSetsController {
@@ -57,4 +58,45 @@ export class GiftSetsController {
     ) {
         return this.giftSetsService.remove(id);
     }
+
+    // Thêm sản phẩm vào set quà
+    @Post(':id/items')
+    addProduct(
+        @Param('id', ParseIntPipe) id: number,
+        @Body() dto: CreateGiftSetItemDto,
+    ) {
+        return this.giftSetsService.addProduct(id, dto);
+    }
+
+// Lấy danh sách sản phẩm trong set quà
+@Get(':id/items')
+findItems(
+    @Param('id', ParseIntPipe) id: number,
+) {
+    return this.giftSetsService.findItems(id);
+}
+
+// Cập nhật số lượng sản phẩm trong set quà
+@Patch(':id/items/:itemId')
+updateProductQuantity(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+    @Body() dto: UpdateGiftSetItemDto,
+) {
+    return this.giftSetsService.updateProductQuantity(
+        id,
+        itemId,
+        dto,
+    );
+}
+
+// Xóa sản phẩm khỏi set quà
+@Delete(':id/items/:itemId')
+removeProduct(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('itemId', ParseIntPipe) itemId: number,
+) {
+    return this.giftSetsService.removeProduct(id, itemId);
+}
+
 }

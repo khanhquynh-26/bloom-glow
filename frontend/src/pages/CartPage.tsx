@@ -1,48 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-
-interface CartItem {
-  id: number;
-  productId: number;
-  name?: string;
-  price?: number;
-  quantity: number;
-}
+import { useCart } from '../hooks/useCart';
 
 function CartPage() {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    items,
+    totalAmount,
+    updateQuantity,
+    removeFromCart
+  } = useCart();
 
-  useEffect(() => {
-    fetch('http://localhost:3001/api/carts')
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.success && Array.isArray(result.data)) {
-          setItems(result.data);
-        }
-      })
-      .catch((err) => console.error('Lỗi tải giỏ hàng:', err))
-      .finally(() => setLoading(false));
-  }, []);
+  const [loading] = useState(false);
 
-  const updateQuantity = (id: number, delta: number) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, quantity: Math.max(1, item.quantity + delta) }
-          : item
-      )
-    );
+  const handleUpdateQuantity = (id: number, delta: number) => {
+    const item = items.find((item) => item.id === id);
+    if (!item) return;
+
+    updateQuantity(id, item.quantity + delta);
   };
 
-  const removeItem = (id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const handleRemoveItem = (id: number) => {
+    removeFromCart(id);
   };
-
-  const totalAmount = items.reduce(
-    (sum, item) => sum + (item.price || 150000) * item.quantity,
-    0
-  );
 
   // Phông chữ hỗ trợ tiếng Việt mượt mà, không bị nhảy dấu
   const titleFont = '"Playfair Display", "Times New Roman", serif';
@@ -232,10 +211,12 @@ function CartPage() {
                         color: '#5C2C38',
                       }}
                     >
-                      {item.name || `Sản phẩm #${item.productId}`}
+                      {item.productVariant?.product?.name ||
+                        item.productVariant?.name ||
+                        `Sản phẩm #${item.productVariantId}`}
                     </h3>
                     <span style={{ color: '#D45D79', fontSize: '14.5px', fontWeight: 600 }}>
-                      {(item.price || 150000).toLocaleString('vi-VN')}₫
+                      {Number(item.productVariant?.price ?? 0).toLocaleString('vi-VN')}₫
                     </span>
                   </div>
                 </div>
@@ -252,7 +233,7 @@ function CartPage() {
                     }}
                   >
                     <button
-                      onClick={() => updateQuantity(item.id, -1)}
+                      onClick={() => handleUpdateQuantity(item.id, -1)}
                       style={{ border: 'none', background: 'none', color: '#C8526B', cursor: 'pointer', padding: '2px 8px', fontSize: '16px', fontWeight: 600 }}
                     >
                       −
@@ -261,7 +242,7 @@ function CartPage() {
                       {item.quantity}
                     </span>
                     <button
-                      onClick={() => updateQuantity(item.id, 1)}
+                      onClick={() => handleUpdateQuantity(item.id, 1)}
                       style={{ border: 'none', background: 'none', color: '#C8526B', cursor: 'pointer', padding: '2px 8px', fontSize: '16px', fontWeight: 600 }}
                     >
                       +
@@ -269,7 +250,7 @@ function CartPage() {
                   </div>
 
                   <button
-                    onClick={() => removeItem(item.id)}
+                    onClick={() => handleRemoveItem(item.id)}
                     style={{
                       border: 'none',
                       background: 'none',

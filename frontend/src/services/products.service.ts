@@ -1,4 +1,3 @@
-
 import api from './api';
 import type { Product, ProductQuery } from '../types';
 
@@ -11,13 +10,31 @@ export interface PaginatedProducts {
 }
 
 const productsService = {
-  async getAll(params?: ProductQuery): Promise<PaginatedProducts> {
-    const response = await api.get<PaginatedProducts>('/products', {
+  
+async getAll(params?: ProductQuery): Promise<PaginatedProducts> {
+    const response = await api.get<{
+      items: Product[];
+      meta: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+      };
+    }>('/products', {
       params,
     });
 
-    return response.data;
-  },
+    const result = response.data;
+
+    return {
+      data: result.items,
+      total: result.meta.total,
+      page: result.meta.page,
+      limit: result.meta.limit,
+      totalPages: result.meta.totalPages,
+    };
+},
+
 
   async getById(id: number): Promise<Product> {
     const response = await api.get<Product>(`/products/${id}`);

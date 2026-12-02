@@ -1,8 +1,8 @@
 import {
-    Injectable,
-    NotFoundException,
-    ConflictException,
-    BadRequestException,
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
@@ -19,93 +19,107 @@ import { QueryProductDto } from './dto/query-product.dto';
 
 @Injectable()
 export class ProductsService {
-    constructor(
-        private readonly productsRepository: ProductsRepository,
+  constructor(
+    private readonly productsRepository: ProductsRepository,
 
-        @InjectRepository(CategoryEntity)
-        private readonly categoryRepository: Repository<CategoryEntity>,
-    ) {}
+    @InjectRepository(CategoryEntity)
+    private readonly categoryRepository: Repository<CategoryEntity>,
+  ) {}
 
-    async findAll() {
-        return this.productsRepository.findAll();
+  async findAll() {
+    return this.productsRepository.findAll();
+  }
+
+  async findFeatured() {
+    return this.productsRepository.findFeatured();
+  }
+
+  async findBySlug(slug: string) {
+    const product = await this.productsRepository.findBySlug(slug);
+
+    if (!product) {
+      throw new NotFoundException('Không tìm thấy sản phẩm');
     }
 
-    async findMany(query: QueryProductDto) {
-        return this.productsRepository.findMany(query);
+    return product;
+  }
+
+  async findMany(query: QueryProductDto) {
+    return this.productsRepository.findMany(query);
+  }
+
+  async findOne(id: number) {
+    const product = await this.productsRepository.findById(id);
+
+    if (!product) {
+      throw new NotFoundException('Không tìm thấy sản phẩm');
     }
 
-    async findOne(id: number) {
-        const product = await this.productsRepository.findById(id);
+    return product;
+  }
 
-        if (!product) {
-            throw new NotFoundException('Không tìm thấy sản phẩm');
-        }
+  async create(dto: CreateProductDto) {
+    const existingProduct = await this.productsRepository.findBySlug(dto.slug);
 
-        return product;
+    if (existingProduct) {
+      throw new ConflictException('Slug sản phẩm đã tồn tại');
     }
 
-    async create(dto: CreateProductDto) {
-        const existingProduct =
-            await this.productsRepository.findBySlug(dto.slug);
+    const category = await this.categoryRepository.findOne({
+      where: {
+        id: dto.categoryId,
+      },
+    });
 
-        if (existingProduct) {
-            throw new ConflictException('Slug sản phẩm đã tồn tại');
-        }
-
-        const category = await this.categoryRepository.findOne({
-            where: {
-                id: dto.categoryId,
-            },
-        });
-
-        if (!category) {
-            throw new BadRequestException('Danh mục không tồn tại');
-        }
-
-        const product = this.productsRepository.create({
-            ...dto,
-            status: dto.status || 'active',
-        });
-
-        return this.productsRepository.save(product);
+    if (!category) {
+      throw new BadRequestException('Danh mục không tồn tại');
     }
 
-    async update(id: number, dto: UpdateProductDto) {
-        const product = await this.findOne(id);
+    const product = this.productsRepository.create({
+      ...dto,
+      status: dto.status || 'active',
+    });
 
-        if (dto.slug && dto.slug !== product.slug) {
-            const existingProduct =
-                await this.productsRepository.findBySlug(dto.slug);
+    return this.productsRepository.save(product);
+  }
 
-            if (existingProduct) {
-                throw new ConflictException('Slug sản phẩm đã tồn tại');
-            }
-        }
+  async update(id: number, dto: UpdateProductDto) {
+    const product = await this.findOne(id);
 
-        if (dto.categoryId !== undefined) {
-            const category = await this.categoryRepository.findOne({
-                where: {
-                    id: dto.categoryId,
-                },
-            });
+    if (dto.slug && dto.slug !== product.slug) {
+      const existingProduct = await this.productsRepository.findBySlug(
+        dto.slug,
+      );
 
-            if (!category) {
-                throw new BadRequestException('Danh mục không tồn tại');
-            }
-        }
-
-        Object.assign(product, dto);
-
-        return this.productsRepository.save(product);
+      if (existingProduct) {
+        throw new ConflictException('Slug sản phẩm đã tồn tại');
+      }
     }
 
-    async remove(id: number) {
-        const product = await this.findOne(id);
+    if (dto.categoryId !== undefined) {
+      const category = await this.categoryRepository.findOne({
+        where: {
+          id: dto.categoryId,
+        },
+      });
 
-        await this.productsRepository.remove(product);
-
-        return {
-            message: 'Xóa sản phẩm thành công',
-        };
+      if (!category) {
+        throw new BadRequestException('Danh mục không tồn tại');
+      }
     }
+
+    Object.assign(product, dto);
+
+    return this.productsRepository.save(product);
+  }
+
+  async remove(id: number) {
+    const product = await this.findOne(id);
+
+    await this.productsRepository.remove(product);
+
+    return {
+      message: 'Xóa sản phẩm thành công',
+    };
+  }
 }

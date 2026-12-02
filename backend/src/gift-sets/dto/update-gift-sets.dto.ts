@@ -1,4 +1,3 @@
-
 import {
     IsString,
     IsNotEmpty,
@@ -46,4 +45,5 @@ export class UpdateGiftSetDto {
     @IsInt()
     @Min(0)
     stock?: number;
+
 }
