@@ -37,6 +37,15 @@ export class QueryProductDto {
   status?: 'active' | 'inactive';
 
   @IsOptional()
+  @IsIn(['birthday', 'christmas', 'confession', 'anniversary', 'special'])
+  occasion?:
+    | 'birthday'
+    | 'christmas'
+    | 'confession'
+    | 'anniversary'
+    | 'special';
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)

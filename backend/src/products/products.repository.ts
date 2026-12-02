@@ -72,6 +72,10 @@ export class ProductsRepository {
       where.status = query.status;
     }
 
+    if (query.occasion) {
+      where.occasion = query.occasion;
+    }
+
     if (query.minPrice !== undefined && query.maxPrice !== undefined) {
       where.price = Between(String(query.minPrice), String(query.maxPrice));
     } else if (query.minPrice !== undefined) {

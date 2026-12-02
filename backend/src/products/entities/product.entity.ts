@@ -64,6 +64,20 @@ export class ProductEntity {
   categoryId: number;
 
   @Column({
+    name: 'occasion',
+    type: 'enum',
+    enum: ['birthday', 'christmas', 'confession', 'anniversary', 'special'],
+    nullable: true,
+  })
+  occasion:
+    | 'birthday'
+    | 'christmas'
+    | 'confession'
+    | 'anniversary'
+    | 'special'
+    | null;
+
+  @Column({
     name: 'image_url',
     type: 'varchar',
     length: 500,
