@@ -7,7 +7,7 @@ export class AiAssistantController {
   constructor(private readonly aiAssistantService: AiAssistantService) {}
 
   @Post('chat')
-  chat(@Body() dto: ChatDto): ChatResponseDto {
-    return this.aiAssistantService.reply(dto);
+  async chat(@Body() dto: ChatDto): Promise<ChatResponseDto> {
+    return await this.aiAssistantService.reply(dto);
   }
 }

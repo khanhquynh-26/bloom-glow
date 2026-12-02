@@ -1,12 +1,25 @@
-
 import { useState } from 'react';
-import { MessageCircle, X, Send, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { MessageCircle, X, Send, Sparkles, ShoppingBag } from 'lucide-react';
 import { aiAssistantService } from '../../services/ai-assistant.service';
 import type { ChatMessage } from '../../types/ai.types';
 
+interface SuggestedProductItem {
+  id: number;
+  name: string;
+  slug: string;
+  price: string | number;
+  imageUrl?: string;
+}
+
+type WidgetMessage = ChatMessage & {
+  suggestedProducts?: SuggestedProductItem[];
+};
+
 export default function AIChatWidget() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<WidgetMessage[]>([
     {
       role: 'assistant',
       content: 'Xin chào! Mình là trợ lý AI của Bloom & Glow. Bạn đang tìm món quà nào?',
@@ -30,7 +43,7 @@ export default function AIChatWidget() {
     setLoading(true);
 
     try {
-      const result = await aiAssistantService.sendMessage({
+      const result: any = await aiAssistantService.sendMessage({
         message: content,
       });
 
@@ -39,6 +52,9 @@ export default function AIChatWidget() {
         {
           role: 'assistant',
           content: result.reply,
+          suggestedProducts: Array.isArray(result.suggestedProducts)
+            ? result.suggestedProducts
+            : [],
         },
       ]);
     } catch {
@@ -52,6 +68,11 @@ export default function AIChatWidget() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleOpenProduct = (slug: string) => {
+    setIsOpen(false);
+    navigate(`/products/${slug}`);
   };
 
   return (
@@ -95,7 +116,101 @@ export default function AIChatWidget() {
                 key={index}
                 className={`chat-message ${item.role}`}
               >
-                {item.content}
+                <div>{item.content}</div>
+
+                {item.role === 'assistant' &&
+                  item.suggestedProducts &&
+                  item.suggestedProducts.length > 0 && (
+                    <div
+                      style={{
+                        marginTop: '10px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                      }}
+                    >
+                      {item.suggestedProducts.map((product) => (
+                        <div
+                          key={product.id}
+                          onClick={() => handleOpenProduct(product.slug)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            padding: '8px',
+                            borderRadius: '10px',
+                            backgroundColor: '#ffffff',
+                            border: '1px solid #e7ddd8',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {product.imageUrl && (
+                            <img
+                              src={product.imageUrl}
+                              alt={product.name}
+                              style={{
+                                width: '46px',
+                                height: '46px',
+                                borderRadius: '8px',
+                                objectFit: 'cover',
+                                flexShrink: 0,
+                              }}
+                            />
+                          )}
+
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div
+                              style={{
+                                fontSize: '12.5px',
+                                fontWeight: 600,
+                                color: '#2f241f',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                              }}
+                            >
+                              {product.name}
+                            </div>
+                            <div
+                              style={{
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                color: '#8c533e',
+                                marginTop: '2px',
+                              }}
+                            >
+                              {Number(product.price).toLocaleString('vi-VN')}đ
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenProduct(product.slug);
+                            }}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '6px 9px',
+                              borderRadius: '8px',
+                              border: 'none',
+                              backgroundColor: '#8c533e',
+                              color: '#ffffff',
+                              fontSize: '11.5px',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <ShoppingBag size={13} />
+                            Mua
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
               </div>
             ))}
 
