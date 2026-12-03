@@ -1,9 +1,11 @@
 
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Plus, Search, Pencil, Trash2, X } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import api from '../../services/api';
 import type { Product } from '../../types/product.types';
+
+const PAGE_SIZE = 20;
 
 const initialForm = {
   name: '',
@@ -16,7 +18,13 @@ const initialForm = {
   status: 'active' as 'active' | 'inactive',
 };
 
-// Lấy thông báo lỗi thực tế từ backend
+interface ProductMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 const getErrorMessage = (error: unknown): string => {
   if (typeof error === 'object' && error !== null && 'response' in error) {
     const response = (
@@ -30,22 +38,14 @@ const getErrorMessage = (error: unknown): string => {
 
     const message = response?.data?.message;
 
-    if (Array.isArray(message)) {
-      return message.join('\n');
-    }
-
-    if (message) {
-      return message;
-    }
-
+    if (Array.isArray(message)) return message.join('\n');
+    if (message) return message;
     if (response?.status) {
       return `Yêu cầu thất bại. Mã lỗi: ${response.status}`;
     }
   }
 
-  if (error instanceof Error) {
-    return error.message;
-  }
+  if (error instanceof Error) return error.message;
 
   return 'Đã xảy ra lỗi không xác định.';
 };
@@ -59,10 +59,26 @@ function ProductsAdminPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Lấy danh sách sản phẩm
-  const fetchProducts = async () => {
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState<ProductMeta>({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+
+  // Tải danh sách sản phẩm theo trang
+  const fetchProducts = async (targetPage = page) => {
+    setLoading(true);
+
     try {
-      const response = await api.get('/products');
+      const response = await api.get('/products', {
+        params: {
+          page: targetPage,
+          limit: PAGE_SIZE,
+        },
+      });
+
       const data = response.data;
 
       const productList = Array.isArray(data)
@@ -70,6 +86,22 @@ function ProductsAdminPage() {
         : data?.items ?? data?.data ?? [];
 
       setProducts(Array.isArray(productList) ? productList : []);
+
+      if (data?.meta) {
+        setMeta({
+          page: Number(data.meta.page) || targetPage,
+          limit: Number(data.meta.limit) || PAGE_SIZE,
+          total: Number(data.meta.total) || 0,
+          totalPages: Math.max(1, Number(data.meta.totalPages) || 1),
+        });
+      } else {
+        setMeta({
+          page: 1,
+          limit: PAGE_SIZE,
+          total: productList.length,
+          totalPages: 1,
+        });
+      }
     } catch (error) {
       console.error('Không thể tải sản phẩm:', error);
       alert('Không thể tải danh sách sản phẩm: ' + getErrorMessage(error));
@@ -79,21 +111,20 @@ function ProductsAdminPage() {
   };
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    fetchProducts(page);
+  }, [page]);
 
+  // Tìm kiếm trên toàn bộ sản phẩm đã tải
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(keyword.toLowerCase())
   );
 
-  // Mở form thêm
   const openCreateForm = () => {
     setEditingId(null);
     setForm({ ...initialForm });
     setShowForm(true);
   };
 
-  // Mở form sửa
   const openEditForm = (product: Product) => {
     setEditingId(product.id);
 
@@ -111,7 +142,6 @@ function ProductsAdminPage() {
     setShowForm(true);
   };
 
-  // Thêm hoặc cập nhật sản phẩm
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -122,7 +152,6 @@ function ProductsAdminPage() {
     const trimmedDescription = form.description.trim();
     const trimmedImageUrl = form.imageUrl.trim();
 
-    // Kiểm tra dữ liệu trước khi gửi
     if (!trimmedName || !trimmedSlug) {
       alert('Vui lòng nhập tên sản phẩm và slug.');
       return;
@@ -138,7 +167,6 @@ function ProductsAdminPage() {
       return;
     }
 
-    // Giá chỉ chấp nhận số nguyên, không nhập dấu chấm hoặc dấu phẩy
     if (!/^\d+$/.test(form.price.trim())) {
       alert('Giá bán phải là số nguyên. Ví dụ: 320000');
       return;
@@ -176,7 +204,6 @@ function ProductsAdminPage() {
 
     try {
       if (editingId !== null) {
-        // Backend đang khai báo @Put(':id'), vì vậy phải dùng PUT
         await api.put(`/products/${editingId}`, payload);
         alert('Cập nhật sản phẩm thành công!');
       } else {
@@ -188,7 +215,12 @@ function ProductsAdminPage() {
       setForm({ ...initialForm });
       setEditingId(null);
 
-      await fetchProducts();
+      // Sau khi thêm sản phẩm, về trang đầu để thấy sản phẩm mới
+      if (editingId === null && page !== 1) {
+        setPage(1);
+      } else {
+        await fetchProducts(page);
+      }
     } catch (error) {
       console.error('Không thể lưu sản phẩm:', error);
 
@@ -200,7 +232,6 @@ function ProductsAdminPage() {
     }
   };
 
-  // Xóa sản phẩm
   const handleDelete = async (id: number) => {
     const confirmed = window.confirm(
       'Bạn có chắc chắn muốn xóa sản phẩm này?'
@@ -210,14 +241,20 @@ function ProductsAdminPage() {
 
     try {
       await api.delete(`/products/${id}`);
-
       alert('Xóa sản phẩm thành công!');
-      await fetchProducts();
+
+      // Nếu trang hiện tại chỉ còn một sản phẩm thì lùi về trang trước
+      if (products.length === 1 && page > 1) {
+        setPage((current) => current - 1);
+      } else {
+        await fetchProducts(page);
+      }
     } catch (error) {
       console.error('Không thể xóa sản phẩm:', error);
 
       alert(
-        'Xóa sản phẩm thất bại:\n' + getErrorMessage(error) +
+        'Xóa sản phẩm thất bại:\n' +
+        getErrorMessage(error) +
         '\n\nNếu sản phẩm đã có trong đơn hàng hoặc giỏ hàng, hệ thống có thể không cho phép xóa do ràng buộc dữ liệu.'
       );
     }
@@ -245,12 +282,11 @@ function ProductsAdminPage() {
           <input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Tìm kiếm sản phẩm..."
+            placeholder="Tìm kiếm trong trang hiện tại..."
           />
         </div>
       </div>
 
-      {/* FORM THÊM / SỬA */}
       {showForm && (
         <div className="admin-form-card">
           <div className="admin-section-heading">
@@ -276,9 +312,7 @@ function ProductsAdminPage() {
               <input
                 required
                 value={form.name}
-                onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Nhập tên sản phẩm"
               />
             </label>
@@ -288,9 +322,7 @@ function ProductsAdminPage() {
               <input
                 required
                 value={form.slug}
-                onChange={(e) =>
-                  setForm({ ...form, slug: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
                 placeholder="ten-san-pham"
               />
             </label>
@@ -303,9 +335,7 @@ function ProductsAdminPage() {
                 min="0"
                 step="1"
                 value={form.price}
-                onChange={(e) =>
-                  setForm({ ...form, price: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
                 placeholder="Ví dụ: 320000"
               />
               <small>Nhập số nguyên, không dùng dấu chấm hoặc dấu phẩy.</small>
@@ -320,10 +350,7 @@ function ProductsAdminPage() {
                 step="1"
                 value={form.stock}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    stock: Number(e.target.value),
-                  })
+                  setForm({ ...form, stock: Number(e.target.value) })
                 }
               />
             </label>
@@ -339,9 +366,7 @@ function ProductsAdminPage() {
                 onChange={(e) =>
                   setForm({
                     ...form,
-                    categoryId: e.target.value
-                      ? Number(e.target.value)
-                      : 0,
+                    categoryId: e.target.value ? Number(e.target.value) : 0,
                   })
                 }
                 placeholder="Nhập ID danh mục có trong database"
@@ -354,9 +379,7 @@ function ProductsAdminPage() {
                 required
                 type="url"
                 value={form.imageUrl}
-                onChange={(e) =>
-                  setForm({ ...form, imageUrl: e.target.value })
-                }
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                 placeholder="https://example.com/image.jpg"
               />
             </label>
@@ -416,7 +439,6 @@ function ProductsAdminPage() {
         </div>
       )}
 
-      {/* DANH SÁCH SẢN PHẨM */}
       <section className="admin-section">
         {loading ? (
           <p className="admin-empty">Đang tải sản phẩm...</p>
@@ -441,10 +463,7 @@ function ProductsAdminPage() {
                     <td>
                       <div className="admin-product-cell">
                         {product.imageUrl && (
-                          <img
-                            src={product.imageUrl}
-                            alt={product.name}
-                          />
+                          <img src={product.imageUrl} alt={product.name} />
                         )}
                         <span>{product.name}</span>
                       </div>
@@ -454,12 +473,8 @@ function ProductsAdminPage() {
                     <td>{product.stock}</td>
 
                     <td>
-                      <span
-                        className={`status-badge status-${product.status}`}
-                      >
-                        {product.status === 'active'
-                          ? 'Đang bán'
-                          : 'Ngừng bán'}
+                      <span className={`status-badge status-${product.status}`}>
+                        {product.status === 'active' ? 'Đang bán' : 'Ngừng bán'}
                       </span>
                     </td>
 
@@ -486,6 +501,39 @@ function ProductsAdminPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* PHÂN TRANG */}
+        {!loading && meta.total > 0 && (
+          <div className="admin-pagination">
+            <span>
+              Tổng cộng <strong>{meta.total}</strong> sản phẩm
+              {' · '}
+              Trang <strong>{page}</strong> / <strong>{meta.totalPages}</strong>
+            </span>
+
+            <div className="admin-pagination-actions">
+              <button
+                type="button"
+                className="admin-secondary-btn"
+                disabled={page <= 1}
+                onClick={() => setPage((current) => current - 1)}
+              >
+                <ChevronLeft size={17} />
+                Trước
+              </button>
+
+              <button
+                type="button"
+                className="admin-secondary-btn"
+                disabled={page >= meta.totalPages}
+                onClick={() => setPage((current) => current + 1)}
+              >
+                Sau
+                <ChevronRight size={17} />
+              </button>
+            </div>
           </div>
         )}
       </section>
