@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -13,7 +14,16 @@ import { UpdatePaymentsDto } from './dto/update-payments.dto';
 
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly paymentsService: PaymentsService) {}
+  constructor(
+    private readonly paymentsService: PaymentsService,
+  ) {}
+
+  @Post('bank-transfer/:orderId')
+  createBankTransfer(
+    @Param('orderId', ParseIntPipe) orderId: number,
+  ) {
+    return this.paymentsService.createBankTransfer(orderId);
+  }
 
   @Post()
   create(@Body() dto: CreatePaymentsDto) {
@@ -26,7 +36,9 @@ export class PaymentsController {
   }
 
   @Get('order/:orderId')
-  findByOrder(@Param('orderId', ParseIntPipe) orderId: number) {
+  findByOrder(
+    @Param('orderId', ParseIntPipe) orderId: number,
+  ) {
     return this.paymentsService.findByOrder(orderId);
   }
 
