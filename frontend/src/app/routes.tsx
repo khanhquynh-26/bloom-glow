@@ -21,7 +21,9 @@ import AccountPage from '../pages/AccountPage';
 import CheckoutPage from '../pages/CheckoutPage';
 import MyOrdersPage from '../pages/MyOrdersPage';
 import GiftFinderPage from '../pages/GiftFinderPage';
-
+import PurchasePolicyPage from '../pages/PurchasePolicyPage';
+import ReturnPolicyPage from '../pages/ReturnPolicyPage';
+import FAQPage from '../pages/FAQPage';
 // Auth pages
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
@@ -79,7 +81,31 @@ function AppRoutes() {
             </MainLayout>
           }
         />
+<Route
+  path="/purchase-policy"
+  element={
+    <MainLayout>
+      <PurchasePolicyPage />
+    </MainLayout>
+  }
+/>
 
+<Route
+  path="/shipping-policy"
+  element={
+    <MainLayout>
+      <PurchasePolicyPage />
+    </MainLayout>
+  }
+/>
+<Route
+  path="/return-policy"
+  element={
+    <MainLayout>
+      <ReturnPolicyPage />
+    </MainLayout>
+  }
+/>
         {/* Search */}
         <Route
           path="/search"
@@ -158,7 +184,14 @@ function AppRoutes() {
             </MainLayout>
           }
         />
-
+<Route
+  path="/faq"
+  element={
+    <MainLayout>
+      <FAQPage />
+    </MainLayout>
+  }
+/>
         {/* Contact */}
         <Route
           path="/contact"

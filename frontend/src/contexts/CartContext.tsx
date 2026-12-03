@@ -60,6 +60,7 @@ export function CartProvider({ children }: CartProviderProps) {
     setToastMessage(null);
   }, []);
 
+  // Tải giỏ hàng của người dùng
   const loadCart = useCallback(async () => {
     if (!user) {
       setItems([]);
@@ -68,20 +69,20 @@ export function CartProvider({ children }: CartProviderProps) {
 
     try {
       const cart = await cartService.getMyCart(user.id);
-      setItems(cart.items as CartItemWithProduct[]);
+      setItems((cart.items ?? []) as CartItemWithProduct[]);
     } catch (error) {
       console.error('Không thể tải giỏ hàng:', error);
-      showToast('Không thể tải giỏ hàng. Vui lòng thử lại.', 'error');
+      setItems([]);
     }
-  }, [user, showToast]);
+  }, [user]);
 
   useEffect(() => {
     loadCart();
   }, [loadCart]);
 
+  // Thêm sản phẩm vào giỏ hàng
   const addToCart = useCallback(
     async (product: Product, quantity = 1) => {
-      // Kiểm tra đăng nhập
       if (!user) {
         showToast(
           'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.',
@@ -90,7 +91,6 @@ export function CartProvider({ children }: CartProviderProps) {
         return;
       }
 
-      // Kiểm tra số lượng
       if (!Number.isInteger(quantity) || quantity <= 0) {
         showToast('Số lượng sản phẩm không hợp lệ.', 'warning');
         return;
@@ -101,15 +101,8 @@ export function CartProvider({ children }: CartProviderProps) {
         return;
       }
 
-      if (quantity > product.stock) {
-        showToast(
-          `Sản phẩm chỉ còn ${product.stock} sản phẩm trong kho.`,
-          'warning'
-        );
-        return;
-      }
-
       try {
+        // Tìm biến thể đang hoạt động của sản phẩm
         const variants = await cartService.getProductVariants();
 
         const variant = variants.find(
@@ -118,18 +111,18 @@ export function CartProvider({ children }: CartProviderProps) {
             item.status === 'active'
         );
 
-        // Không có biến thể: chưa thể thêm bằng API hiện tại
         if (!variant) {
           showToast(
-            'Sản phẩm chưa có biến thể bán hàng. Vui lòng liên hệ quản trị viên.',
+            'Sản phẩm chưa có biến thể. Vui lòng liên hệ quản trị viên.',
             'warning'
           );
           return;
         }
 
+        // Lấy giỏ hàng hiện tại
         const cart = await cartService.getMyCart(user.id);
 
-        const existingItem = cart.items.find(
+        const existingItem = (cart.items ?? []).find(
           (item) => item.productVariantId === variant.id
         );
 
@@ -137,21 +130,24 @@ export function CartProvider({ children }: CartProviderProps) {
           ? existingItem.quantity
           : 0;
 
-        if (currentQuantity + quantity > variant.stock) {
+        const totalQuantity = currentQuantity + quantity;
+
+        if (totalQuantity > variant.stock) {
           showToast(
-            `Sản phẩm chỉ còn ${variant.stock - currentQuantity} sản phẩm có thể thêm vào giỏ.`,
+            `Sản phẩm chỉ còn ${variant.stock} sản phẩm trong kho.`,
             'warning'
           );
           return;
         }
 
+        // Gọi API thêm sản phẩm
         const updatedCart = await cartService.addItem(
           user.id,
           variant.id,
           quantity
         );
 
-        setItems(updatedCart.items as CartItemWithProduct[]);
+        setItems((updatedCart.items ?? []) as CartItemWithProduct[]);
 
         showToast(
           'Sản phẩm đã được thêm vào giỏ hàng của bạn.',
@@ -168,9 +164,15 @@ export function CartProvider({ children }: CartProviderProps) {
     [user, showToast]
   );
 
+  // Cập nhật số lượng
   const updateQuantity = useCallback(
     async (cartItemId: number, quantity: number) => {
       try {
+        if (!Number.isInteger(quantity)) {
+          showToast('Số lượng không hợp lệ.', 'warning');
+          return;
+        }
+
         if (quantity <= 0) {
           await cartService.removeItem(cartItemId);
           await loadCart();
@@ -190,6 +192,7 @@ export function CartProvider({ children }: CartProviderProps) {
     [loadCart, showToast]
   );
 
+  // Xóa một sản phẩm khỏi giỏ
   const removeFromCart = useCallback(
     async (cartItemId: number) => {
       try {
@@ -207,8 +210,12 @@ export function CartProvider({ children }: CartProviderProps) {
     [loadCart, showToast]
   );
 
+  // Xóa toàn bộ giỏ hàng
   const clearCart = useCallback(async () => {
-    if (!user) return;
+    if (!user) {
+      setItems([]);
+      return;
+    }
 
     try {
       await cartService.clearCart(user.id);
@@ -219,6 +226,7 @@ export function CartProvider({ children }: CartProviderProps) {
     }
   }, [user, showToast]);
 
+  // Tính tổng số lượng và tổng tiền
   const summary = useMemo<CartSummary>(() => {
     const totalItems = items.reduce(
       (total, item) => total + item.quantity,
