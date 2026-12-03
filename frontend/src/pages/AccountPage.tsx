@@ -1,6 +1,5 @@
-
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   User,
   Package,
@@ -15,7 +14,6 @@ import {
   Truck,
   XCircle,
   Upload,
-  ImagePlus,
 } from 'lucide-react';
 
 import { useAuth } from '../hooks/useAuth';
@@ -23,15 +21,54 @@ import './AccountPage.css';
 
 type TabType = 'profile' | 'orders' | 'wishlist' | 'addresses';
 
+interface OrderRecord {
+  id: string | number;
+  orderCode?: string;
+  createdAt?: string;
+  fullName?: string;
+  phone?: string;
+  address?: string;
+  shippingAddress?: string;
+  note?: string;
+  paymentMethod?: string;
+  status?: string;
+  totalAmount?: number;
+}
+
+const ORDER_STATUS_LABEL: Record<string, string> = {
+  PENDING: 'Chờ xác nhận',
+  PROCESSING: 'Đang chuẩn bị',
+  SHIPPING: 'Đang giao hàng',
+  COMPLETED: 'Đã hoàn thành',
+  CANCELLED: 'Đã hủy',
+};
+
 export default function AccountPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<TabType>('profile');
+  const initialTab: TabType =
+    location.pathname.includes('/orders') ||
+    (location.state as { tab?: TabType } | null)?.tab === 'orders'
+      ? 'orders'
+      : 'profile';
+
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState<boolean>(false);
 
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  // Đồng bộ tab nếu điều hướng vào /account/orders hoặc truyền state tab: 'orders'
+  useEffect(() => {
+    const stateTab = (location.state as { tab?: TabType } | null)?.tab;
+    if (location.pathname.includes('/orders') || stateTab === 'orders') {
+      setActiveTab('orders');
+    }
+  }, [location.pathname, location.state]);
 
   // Mỗi tài khoản có một ảnh đại diện riêng trên trình duyệt
   const avatarStorageKey = `bloom_avatar_${user?.email || 'guest'}`;
@@ -41,6 +78,75 @@ export default function AccountPage() {
     const savedAvatar = localStorage.getItem(avatarStorageKey);
     setAvatar(savedAvatar);
   }, [avatarStorageKey]);
+
+  // Tải danh sách đơn hàng (từ localStorage đơn vừa đặt + API backend nếu có)
+  useEffect(() => {
+    if (activeTab !== 'orders') return;
+
+    let isMounted = true;
+
+    const loadOrders = async () => {
+      setLoadingOrders(true);
+
+      let localOrders: OrderRecord[] = [];
+      try {
+        const parsed = JSON.parse(
+          localStorage.getItem('bloom_glow_orders') || '[]',
+        );
+        if (Array.isArray(parsed)) {
+          localOrders = parsed;
+        }
+      } catch {
+        localOrders = [];
+      }
+
+      let apiOrders: OrderRecord[] = [];
+      try {
+        const token =
+          localStorage.getItem('token') || localStorage.getItem('accessToken');
+        const res = await fetch('http://localhost:3001/api/orders', {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          const raw = Array.isArray(json)
+            ? json
+            : json?.data?.items || json?.data || [];
+          if (Array.isArray(raw)) {
+            apiOrders = raw;
+          }
+        }
+      } catch {
+        apiOrders = [];
+      }
+
+      const mergedMap = new Map<string, OrderRecord>();
+      [...localOrders, ...apiOrders].forEach((ord) => {
+        const key = String(ord.orderCode || ord.id);
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, ord);
+        }
+      });
+
+      const mergedList = Array.from(mergedMap.values()).sort((a, b) => {
+        const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return timeB - timeA;
+      });
+
+      if (isMounted) {
+        setOrders(mergedList);
+        setLoadingOrders(false);
+      }
+    };
+
+    loadOrders();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [activeTab]);
 
   // Chọn và lưu ảnh
   const handleAvatarChange = (
@@ -103,13 +209,10 @@ export default function AccountPage() {
     navigate('/login');
   };
 
-  const fullName =
-    user?.fullName ||
-    user?.name ||
-    'Khách hàng Bloom & Glow';
+  const fullName = user?.fullName || 'Khách hàng Bloom & Glow';
 
-  const email = user?.email || 'Chưa cập nhật email';
-  const phone = user?.phone || 'Chưa cập nhật số điện thoại';
+const email = user?.email || 'Chưa cập nhật email';
+const phone = user?.phone || 'Chưa cập nhật số điện thoại';
 
   return (
     <main className="account-page">
@@ -287,17 +390,95 @@ export default function AccountPage() {
                 <Package size={25} />
               </div>
 
-              <div className="account-order-empty">
-                <div className="account-empty-icon">
-                  <ShoppingBag size={42} />
+              {loadingOrders ? (
+                <div className="account-order-empty">
+                  <p>Đang tải danh sách đơn hàng...</p>
                 </div>
-                <h3>Bạn chưa có đơn hàng nào</h3>
-                <p>Những món quà xinh xắn đang chờ bạn khám phá.</p>
-                <button onClick={() => navigate('/products')}>
-                  Khám phá sản phẩm
-                  <ChevronRight size={17} />
-                </button>
-              </div>
+              ) : orders.length === 0 ? (
+                <div className="account-order-empty">
+                  <div className="account-empty-icon">
+                    <ShoppingBag size={42} />
+                  </div>
+                  <h3>Bạn chưa có đơn hàng nào</h3>
+                  <p>Những món quà xinh xắn đang chờ bạn khám phá.</p>
+                  <button onClick={() => navigate('/products')}>
+                    Khám phá sản phẩm
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '14px',
+                    marginTop: '16px',
+                  }}
+                >
+                  {orders.map((order) => {
+                    const statusKey = String(order.status || 'PENDING').toUpperCase();
+                    const statusText = ORDER_STATUS_LABEL[statusKey] || statusKey;
+
+                    return (
+                      <div
+                        key={String(order.orderCode || order.id)}
+                        style={{
+                          border: '1.5px solid #F3C6D0',
+                          borderRadius: '16px',
+                          padding: '16px 20px',
+                          backgroundColor: '#FFF9FA',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '12px',
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <strong>Mã đơn: #{order.orderCode || order.id}</strong>
+                          <span style={{ color: '#C8526B', fontWeight: 600, fontSize: '13.5px' }}>
+                            {order.paymentMethod === 'BANKING'
+                              ? 'Chuyển khoản / QR'
+                              : 'COD'}{' '}
+                            • {statusText}
+                          </span>
+                        </div>
+
+                        {order.createdAt && (
+                          <p style={{ margin: '4px 0 0', fontSize: '12.5px', color: '#8C626D' }}>
+                            Ngày đặt: {new Date(order.createdAt).toLocaleString('vi-VN')}
+                          </p>
+                        )}
+
+                        <p style={{ margin: '8px 0 4px', fontSize: '13.5px', color: '#4A353B' }}>
+                          Người nhận:{' '}
+                          <strong>{order.fullName || order.shippingAddress || fullName}</strong>
+                          {order.phone ? ` • ${order.phone}` : ''}
+                        </p>
+
+                        {(order.address || order.shippingAddress) && (
+                          <p style={{ margin: '0 0 6px', fontSize: '13px', color: '#6E4550' }}>
+                            Địa chỉ: {order.address || order.shippingAddress}
+                          </p>
+                        )}
+
+                        {order.note && (
+                          <p style={{ margin: '0 0 6px', fontSize: '13px', color: '#7D545E', fontStyle: 'italic' }}>
+                            Lời nhắn: &ldquo;{order.note}&rdquo;
+                          </p>
+                        )}
+
+                        <p style={{ margin: 0, fontSize: '14.5px', fontWeight: 600, color: '#5C2C38' }}>
+                          Tổng tiền: {Number(order.totalAmount || 0).toLocaleString('vi-VN')} đ
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="account-order-status">
                 <div><Clock size={18} /><span>Chờ xác nhận</span></div>

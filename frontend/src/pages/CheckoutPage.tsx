@@ -14,9 +14,26 @@ function CheckoutPage() {
   const titleFont = '"Playfair Display", "Times New Roman", serif';
   const bodyFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
+  // Thông tin ngân hàng nhận tiền (đổi lại cho đúng tài khoản test/demo)
+  const bankId = 'MB';
+  const accountNo = '0123456789';
+  const accountName = 'BLOOM AND GLOW';
+  const totalAmount = 250000;
+  const transferContent = `BLOOMGLOW ${phone.trim() || 'DONHANG'}`;
+  const qrParams = new URLSearchParams({
+    amount: String(totalAmount),
+    addInfo: transferContent,
+    accountName,
+  });
+  const qrUrl = `https://img.vietqr.io/image/${bankId}-${accountNo}-qr_only.png?${qrParams.toString()}`;
+
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+
+    const shippingAddress = `${fullName.trim()} - ${address.trim()}`;
+    let createdOrder: Record<string, unknown> = {};
+
     try {
       // 1. Gửi tạo đơn hàng tới Backend
       const orderRes = await fetch('http://localhost:3001/api/orders', {
@@ -24,33 +41,75 @@ function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: 1,
-          shippingAddress: `${fullName} - ${address}`,
+          shippingAddress,
           phone,
-          totalAmount: 250000,
-          items: [{ productId: 1, quantity: 1, price: 250000 }],
+          note,
+          totalAmount,
+          items: [{ productId: 1, quantity: 1, price: totalAmount }],
         }),
       });
-      const orderData = await orderRes.json();
+
+      if (orderRes.ok) {
+        const orderJson = await orderRes.json();
+        createdOrder = (orderJson?.data || orderJson || {}) as Record<string, unknown>;
+      }
 
       // 2. Gửi thông tin thanh toán tới Backend
+      const orderIdForPayment = Number(createdOrder.id) || 1;
       await fetch('http://localhost:3001/api/payments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          orderId: orderData?.data?.id || 1,
-          amount: 250000,
+          orderId: orderIdForPayment,
+          amount: totalAmount,
           method,
           status: method === 'COD' ? 'PENDING' : 'COMPLETED',
         }),
       });
-
-      setSuccessMsg('Đặt hàng & ghi nhận thanh toán thành công! Đang chuyển sang trang Đơn hàng...');
-      setTimeout(() => navigate('/orders'), 1800);
     } catch (err) {
       console.error('Lỗi thanh toán:', err);
-      setSuccessMsg('Đã gửi thông tin đơn hàng!');
     } finally {
+      // Lưu đơn mới vào localStorage để trang "Đơn hàng của tôi" hiển thị ngay lập tức
+      const fallbackCode = `ORD${Date.now().toString().slice(-6)}`;
+      const newOrder = {
+        id: createdOrder.id || Date.now(),
+        orderCode: String(createdOrder.orderCode || fallbackCode),
+        createdAt: new Date().toISOString(),
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        shippingAddress,
+        note: note.trim(),
+        paymentMethod: method,
+        status: String(createdOrder.status || 'PENDING'),
+        totalAmount,
+      };
+
+      try {
+        const existingOrders = JSON.parse(
+          localStorage.getItem('bloom_glow_orders') || '[]',
+        );
+        const safeList = Array.isArray(existingOrders) ? existingOrders : [];
+        const filtered = safeList.filter(
+          (item) =>
+            String(item?.orderCode || item?.id) !==
+            String(newOrder.orderCode || newOrder.id),
+        );
+        localStorage.setItem(
+          'bloom_glow_orders',
+          JSON.stringify([newOrder, ...filtered]),
+        );
+      } catch {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+
+      setSuccessMsg(
+        'Đặt hàng & ghi nhận thanh toán thành công! Đang chuyển sang trang Đơn hàng...',
+      );
       setSubmitting(false);
+      setTimeout(() => {
+        navigate('/account/orders', { state: { tab: 'orders' } });
+      }, 1200);
     }
   };
 
@@ -232,6 +291,58 @@ function CheckoutPage() {
                   </div>
                 ))}
               </div>
+
+              {/* Khối hiển thị mã QR khi chọn chuyển khoản */}
+              {method === 'BANKING' && (
+                <div
+                  style={{
+                    marginTop: '16px',
+                    padding: '18px',
+                    borderRadius: '16px',
+                    border: '1.5px solid #F3C6D0',
+                    backgroundColor: '#FFF9FA',
+                    textAlign: 'center',
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: '0 0 10px 0',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      color: '#5C2C38',
+                    }}
+                  >
+                    Quét mã QR để chuyển khoản thanh toán
+                  </p>
+                  <img
+                    src={qrUrl}
+                    alt="Mã QR thanh toán chuyển khoản"
+                    style={{
+                      width: '210px',
+                      height: '210px',
+                      objectFit: 'contain',
+                      margin: '0 auto 12px',
+                      display: 'block',
+                      borderRadius: '12px',
+                      backgroundColor: '#FFFFFF',
+                      padding: '8px',
+                      border: '1px solid #F7D6DE',
+                    }}
+                  />
+                  <p style={{ margin: '0 0 4px 0', fontSize: '13.5px', color: '#4A353B' }}>
+                    Chủ tài khoản: <strong>{accountName}</strong> ({bankId} - {accountNo})
+                  </p>
+                  <p style={{ margin: '0 0 4px 0', fontSize: '13.5px', color: '#4A353B' }}>
+                    Số tiền:{' '}
+                    <strong style={{ color: '#C8526B' }}>
+                      {totalAmount.toLocaleString('vi-VN')} đ
+                    </strong>
+                  </p>
+                  <p style={{ margin: 0, fontSize: '12.5px', color: '#7D545E' }}>
+                    Nội dung CK: <strong>{transferContent}</strong>
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 

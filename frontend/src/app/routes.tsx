@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import MainLayout from '../layouts/MainLayout';
@@ -41,9 +40,7 @@ function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* USER ROUTES */}
-
         <Route
           path="/"
           element={
@@ -217,6 +214,15 @@ function AppRoutes() {
           path="/account/orders"
           element={
             <MainLayout>
+              <AccountPage />
+            </MainLayout>
+          }
+        />
+
+        <Route
+          path="/orders"
+          element={
+            <MainLayout>
               <MyOrdersPage />
             </MainLayout>
           }
@@ -246,7 +252,6 @@ function AppRoutes() {
             </MainLayout>
           }
         />
-
       </Routes>
     </BrowserRouter>
   );
