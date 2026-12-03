@@ -1,0 +1,210 @@
+
+/* =========================================
+   BLOOM & GLOW - COLLECTIONS PAGE
+========================================= */
+
+.collection-page {
+  width: 100%;
+  padding-bottom: 70px;
+}
+
+/* ===== COLLECTION INTRO ===== */
+
+.collection-intro {
+  text-align: center;
+  margin: 20px auto 35px;
+  padding: 45px 20px;
+  background: linear-gradient(135deg, #fbf1ed, #f7e8e5);
+  border-radius: 18px;
+}
+
+.collection-intro h1 {
+  color: #80565b;
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.collection-intro p {
+  color: #92777a;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ===== COLLECTION NAVIGATION ===== */
+
+.collection-navigation {
+  margin: 30px 0;
+}
+
+.collection-navigation h2 {
+  color: #65494d;
+  font-size: 21px;
+  margin-bottom: 18px;
+}
+
+.collection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.collection-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  border: 1px solid #ead8d8;
+  border-radius: 30px;
+  background: #fffaf9;
+  color: #795d61;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.collection-tab:hover {
+  background: #f4e4e3;
+  border-color: #c99da0;
+  transform: translateY(-2px);
+}
+
+.collection-tab.active {
+  background: #a66f76;
+  border-color: #a66f76;
+  color: white;
+  box-shadow: 0 4px 12px rgba(166, 111, 118, 0.2);
+}
+
+/* ===== PRODUCT RESULT HEADING ===== */
+
+.collection-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 22px;
+  color: #65494d;
+}
+
+.collection-result-heading h2 {
+  font-size: 21px;
+}
+
+.collection-result-count {
+  color: #9b8587;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   PRODUCT GRID - 4 PRODUCTS PER ROW
+========================================= */
+
+.collection-product-grid,
+.collection-page .product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px 20px;
+  width: 100%;
+  align-items: start;
+}
+
+.collection-product-item {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ===== PRODUCT IMAGE ===== */
+
+/* Khung ảnh vuông - áp dụng khi ProductCard có wrapper ảnh */
+.collection-product-item :is(
+  .product-image-wrapper,
+  .product-card-image,
+  .product-image,
+  .product-card__image
+) {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Ảnh bên trong khung */
+.collection-product-item :is(
+  .product-image-wrapper,
+  .product-card-image,
+  .product-image,
+  .product-card__image
+) img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Trường hợp ProductCard không có wrapper ảnh */
+.collection-product-item > img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 1100px) {
+  .collection-product-grid,
+  .collection-page .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .collection-product-grid,
+  .collection-page .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+
+  .collection-intro {
+    padding: 35px 18px;
+  }
+
+  .collection-intro h1 {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 600px) {
+  .collection-intro {
+    padding: 32px 15px;
+  }
+
+  .collection-intro h1 {
+    font-size: 25px;
+  }
+
+  .collection-tabs {
+    gap: 8px;
+  }
+
+  .collection-tab {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .collection-product-grid,
+  .collection-page .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  .collection-result-heading h2 {
+    font-size: 17px;
+  }
+}

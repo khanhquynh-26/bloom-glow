@@ -12,6 +12,9 @@ import { ProductVariantsModule } from './product-variants/product-variants.modul
 import { CartsModule } from './carts/carts.module';
 import { CategoriesModule } from './categories/categories.module';
 
+import { OrdersModule } from './orders/orders.module';
+import { PaymentsModule } from './payments/payments.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -20,11 +23,14 @@ import { CategoriesModule } from './categories/categories.module';
     AuthModule,
     AddressesModule,
     AiAssistantModule,
-    // Đăng ký module sản phẩm và giỏ hàng
+
     ProductsModule,
     ProductVariantsModule,
     CartsModule,
     CategoriesModule,
+
+    OrdersModule,
+    PaymentsModule,
   ],
 })
 export class AppModule {}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-
+import './ProductPage.css';
 import ProductSearch from '../components/product/ProductSearch';
 import ProductFilter from '../components/product/ProductFilter';
 import ProductSort from '../components/product/ProductSort';

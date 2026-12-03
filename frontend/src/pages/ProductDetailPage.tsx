@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Heart,
 } from 'lucide-react';
-
+import './ProductDetailPage.css';
 import ProductGallery from '../components/product/ProductGallery';
 import Loading from '../components/common/Loading';
 

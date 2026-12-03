@@ -17,6 +17,7 @@ import AboutPage from '../pages/AboutPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import ContactPage from '../pages/ContactPage';
 import AccountPage from '../pages/AccountPage';
+import CheckoutPage from '../pages/CheckoutPage';
 // Auth pages
 import LoginPage from '../pages/LoginPage';
 import RegisterPage from '../pages/RegisterPage';
@@ -64,7 +65,14 @@ function AppRoutes() {
             </MainLayout>
           }
         />
-
+<Route
+  path="/checkout"
+  element={
+    <MainLayout>
+      <CheckoutPage />
+    </MainLayout>
+  }
+/>
         {/* Search */}
         <Route
           path="/search"

@@ -6,6 +6,8 @@ import productsService from '../services/products.service';
 import type { Product, ProductOccasion } from '../types';
 import ProductCard from '../components/product/ProductCard';
 
+import './CollectionsPage.css';
+
 const collections: {
   value: ProductOccasion | '';
   label: string;
@@ -85,16 +87,9 @@ function CollectionsPage() {
     : 'Tất cả bộ sưu tập';
 
   return (
-    <section className="container page-container">
+    <section className="container page-container collection-page">
 
-      <div className="collection-intro">
-        <p>BLOOM & GLOW COLLECTION</p>
-        <h1>{pageTitle}</h1>
-        <p>
-          Trao gửi yêu thương qua những món quà ý nghĩa,
-          được lựa chọn dành riêng cho từng dịp đặc biệt.
-        </p>
-      </div>
+     
 
       <div className="collection-navigation">
         <h2>Khám phá theo dịp</h2>
@@ -121,7 +116,12 @@ function CollectionsPage() {
       </div>
 
       <div className="collection-result-heading">
-        <h2>{occasion ? occasionTitles[occasion] : 'Tất cả sản phẩm trong bộ sưu tập'}</h2>
+        <h2>
+          {occasion
+            ? occasionTitles[occasion]
+            : 'Tất cả sản phẩm trong bộ sưu tập'}
+        </h2>
+
         {!loading && !error && (
           <span className="collection-result-count">
             {products.length} sản phẩm
@@ -138,9 +138,11 @@ function CollectionsPage() {
       )}
 
       {!loading && !error && products.length > 0 && (
-        <div className="product-grid">
+        <div className="collection-product-grid">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <div className="collection-product-item" key={product.id}>
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       )}

@@ -1,10 +1,11 @@
+
 import {
   createContext,
   useCallback,
   useEffect,
   useMemo,
   useState,
-  type ReactNode
+  type ReactNode,
 } from 'react';
 
 import type {
@@ -39,17 +40,21 @@ export function CartProvider({ children }: CartProviderProps) {
   const { user } = useAuth();
 
   const [items, setItems] = useState<CartItemWithProduct[]>([]);
-
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastType, setToastType] = useState<'success' | 'error' | 'warning'>('success');
+  const [toastType, setToastType] = useState<
+    'success' | 'error' | 'warning'
+  >('success');
 
-  const showToast = useCallback((
-    message: string,
-    type: 'success' | 'error' | 'warning' = 'success'
-  ) => {
-    setToastMessage(message);
-    setToastType(type);
-  }, []);
+  const showToast = useCallback(
+    (
+      message: string,
+      type: 'success' | 'error' | 'warning' = 'success'
+    ) => {
+      setToastMessage(message);
+      setToastType(type);
+    },
+    []
+  );
 
   const closeToast = useCallback(() => {
     setToastMessage(null);
@@ -66,8 +71,9 @@ export function CartProvider({ children }: CartProviderProps) {
       setItems(cart.items as CartItemWithProduct[]);
     } catch (error) {
       console.error('Không thể tải giỏ hàng:', error);
+      showToast('Không thể tải giỏ hàng. Vui lòng thử lại.', 'error');
     }
-  }, [user]);
+  }, [user, showToast]);
 
   useEffect(() => {
     loadCart();
@@ -75,13 +81,31 @@ export function CartProvider({ children }: CartProviderProps) {
 
   const addToCart = useCallback(
     async (product: Product, quantity = 1) => {
+      // Kiểm tra đăng nhập
       if (!user) {
+        showToast(
+          'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng.',
+          'warning'
+        );
+        return;
+      }
+
+      // Kiểm tra số lượng
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        showToast('Số lượng sản phẩm không hợp lệ.', 'warning');
+        return;
+      }
+
+      if (product.stock <= 0) {
         showToast('Sản phẩm hiện đã hết hàng.', 'warning');
         return;
       }
 
-      if (quantity <= 0 || product.stock <= 0) {
-        showToast('Sản phẩm hiện đã hết hàng.', 'warning');
+      if (quantity > product.stock) {
+        showToast(
+          `Sản phẩm chỉ còn ${product.stock} sản phẩm trong kho.`,
+          'warning'
+        );
         return;
       }
 
@@ -89,11 +113,17 @@ export function CartProvider({ children }: CartProviderProps) {
         const variants = await cartService.getProductVariants();
 
         const variant = variants.find(
-          (item) => item.productId === product.id && item.status === 'active'
+          (item) =>
+            item.productId === product.id &&
+            item.status === 'active'
         );
 
+        // Không có biến thể: chưa thể thêm bằng API hiện tại
         if (!variant) {
-          showToast('Không tìm thấy biến thể của sản phẩm này.', 'error');
+          showToast(
+            'Sản phẩm chưa có biến thể bán hàng. Vui lòng liên hệ quản trị viên.',
+            'warning'
+          );
           return;
         }
 
@@ -108,9 +138,10 @@ export function CartProvider({ children }: CartProviderProps) {
           : 0;
 
         if (currentQuantity + quantity > variant.stock) {
-          showToast
-(
-    `Sản phẩm chỉ còn ${variant.stock} sản phẩm trong kho.`,'warning');
+          showToast(
+            `Sản phẩm chỉ còn ${variant.stock - currentQuantity} sản phẩm có thể thêm vào giỏ.`,
+            'warning'
+          );
           return;
         }
 
@@ -121,32 +152,42 @@ export function CartProvider({ children }: CartProviderProps) {
         );
 
         setItems(updatedCart.items as CartItemWithProduct[]);
-        showToast('Sản phẩm đã được thêm vào giỏ hàng của bạn.', 'success');
+
+        showToast(
+          'Sản phẩm đã được thêm vào giỏ hàng của bạn.',
+          'success'
+        );
       } catch (error) {
         console.error('Lỗi thêm vào giỏ hàng:', error);
-        showToast('Không thể thêm sản phẩm. Vui lòng thử lại.', 'error');
+        showToast(
+          'Không thể thêm sản phẩm. Vui lòng thử lại.',
+          'error'
+        );
       }
     },
-    [user]
+    [user, showToast]
   );
 
   const updateQuantity = useCallback(
     async (cartItemId: number, quantity: number) => {
-      if (quantity <= 0) {
-        await cartService.removeItem(cartItemId);
-        await loadCart();
-        return;
-      }
-
       try {
+        if (quantity <= 0) {
+          await cartService.removeItem(cartItemId);
+          await loadCart();
+          return;
+        }
+
         await cartService.updateItem(cartItemId, quantity);
         await loadCart();
       } catch (error) {
         console.error('Lỗi cập nhật số lượng:', error);
-        showToast('Không thể cập nhật số lượng. Vui lòng kiểm tra tồn kho.', 'error');
+        showToast(
+          'Không thể cập nhật số lượng. Vui lòng kiểm tra tồn kho.',
+          'error'
+        );
       }
     },
-    [loadCart]
+    [loadCart, showToast]
   );
 
   const removeFromCart = useCallback(
@@ -154,12 +195,16 @@ export function CartProvider({ children }: CartProviderProps) {
       try {
         await cartService.removeItem(cartItemId);
         await loadCart();
+        showToast('Đã xóa sản phẩm khỏi giỏ hàng.', 'success');
       } catch (error) {
         console.error('Lỗi xóa sản phẩm:', error);
-        showToast('Không thể xóa sản phẩm khỏi giỏ hàng.', 'error');
+        showToast(
+          'Không thể xóa sản phẩm khỏi giỏ hàng.',
+          'error'
+        );
       }
     },
-    [loadCart]
+    [loadCart, showToast]
   );
 
   const clearCart = useCallback(async () => {
@@ -172,7 +217,7 @@ export function CartProvider({ children }: CartProviderProps) {
       console.error('Lỗi xóa giỏ hàng:', error);
       showToast('Không thể xóa giỏ hàng.', 'error');
     }
-  }, [user]);
+  }, [user, showToast]);
 
   const summary = useMemo<CartSummary>(() => {
     const totalItems = items.reduce(
@@ -189,7 +234,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
     return {
       totalItems,
-      totalAmount
+      totalAmount,
     };
   }, [items]);
 
@@ -202,7 +247,7 @@ export function CartProvider({ children }: CartProviderProps) {
         addToCart,
         updateQuantity,
         removeFromCart,
-        clearCart
+        clearCart,
       }}
     >
       {children}

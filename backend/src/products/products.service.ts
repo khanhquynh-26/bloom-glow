@@ -10,8 +10,8 @@ import { Repository } from 'typeorm';
 
 import { ProductsRepository } from './products.repository';
 import { ProductEntity } from './entities/product.entity';
-
 import { CategoryEntity } from '../categories/entities/category.entity';
+import { ProductVariantEntity } from '../product-variants/entities/product-variant.entity';
 
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -24,6 +24,9 @@ export class ProductsService {
 
     @InjectRepository(CategoryEntity)
     private readonly categoryRepository: Repository<CategoryEntity>,
+
+    @InjectRepository(ProductVariantEntity)
+    private readonly variantRepository: Repository<ProductVariantEntity>,
   ) {}
 
   async findAll() {
@@ -59,7 +62,9 @@ export class ProductsService {
   }
 
   async create(dto: CreateProductDto) {
-    const existingProduct = await this.productsRepository.findBySlug(dto.slug);
+    const existingProduct = await this.productsRepository.findBySlug(
+      dto.slug,
+    );
 
     if (existingProduct) {
       throw new ConflictException('Slug sản phẩm đã tồn tại');
@@ -80,7 +85,21 @@ export class ProductsService {
       status: dto.status || 'active',
     });
 
-    return this.productsRepository.save(product);
+    const savedProduct = await this.productsRepository.save(product);
+
+    // Tạo biến thể mặc định để giỏ hàng có thể sử dụng
+    const defaultVariant = this.variantRepository.create({
+      productId: savedProduct.id,
+      name: savedProduct.name,
+      sku: null,
+      price: String(savedProduct.price),
+      stock: savedProduct.stock,
+      status: savedProduct.status,
+    });
+
+    await this.variantRepository.save(defaultVariant);
+
+    return savedProduct;
   }
 
   async update(id: number, dto: UpdateProductDto) {
